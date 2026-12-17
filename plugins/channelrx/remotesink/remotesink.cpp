@@ -28,6 +28,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QBuffer>
+#include <QMutexLocker>
 #include <QThread>
 
 #include "SWGChannelSettings.h"
@@ -124,6 +125,8 @@ void RemoteSink::feed(const SampleVector::const_iterator& begin, const SampleVec
 
 void RemoteSink::start()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (m_running) {
         return;
     }
@@ -153,6 +156,8 @@ void RemoteSink::start()
 
 void RemoteSink::stop()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (!m_running) {
         return;
     }

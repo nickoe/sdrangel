@@ -25,7 +25,7 @@
 #include <vector>
 
 #include <QNetworkRequest>
-#include <QMutex>
+#include <QRecursiveMutex>
 
 #include "dsp/basebandsamplesink.h"
 #include "dsp/spectrumvis.h"
@@ -154,6 +154,7 @@ private:
     DeviceAPI* m_deviceAPI;
     QThread *m_thread;
     FreqTrackerBaseband *m_basebandSink;
+    QRecursiveMutex m_startStopMutex;
     bool m_running;
     FreqTrackerSettings m_settings;
     SpectrumVis m_spectrumVis;

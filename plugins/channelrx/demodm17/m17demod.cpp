@@ -30,6 +30,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QBuffer>
+#include <QMutexLocker>
 #include <QThread>
 
 #include "SWGChannelSettings.h"
@@ -127,6 +128,8 @@ void M17Demod::feed(const SampleVector::const_iterator& begin, const SampleVecto
 
 void M17Demod::start()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (m_running) {
         return;
     }
@@ -157,6 +160,8 @@ void M17Demod::start()
 
 void M17Demod::stop()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (!m_running) {
         return;
     }

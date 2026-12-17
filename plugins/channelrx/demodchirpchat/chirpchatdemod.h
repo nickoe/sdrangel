@@ -27,6 +27,7 @@
 #include <vector>
 
 #include <QNetworkRequest>
+#include <QRecursiveMutex>
 
 #include "dsp/basebandsamplesink.h"
 #include "dsp/spectrumvis.h"
@@ -145,6 +146,7 @@ private:
     QThread *m_decoderThread;
     ChirpChatDemodBaseband *m_basebandSink;
     ChirpChatDemodDecoder *m_decoder;
+    QRecursiveMutex m_startStopMutex;
     bool m_running;
     ChirpChatDemodSettings m_settings;
     SpectrumVis m_spectrumVis;

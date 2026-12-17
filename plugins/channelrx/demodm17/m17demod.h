@@ -26,6 +26,7 @@
 #include <vector>
 
 #include <QNetworkRequest>
+#include <QRecursiveMutex>
 
 #include "dsp/basebandsamplesink.h"
 #include "channel/channelapi.h"
@@ -284,6 +285,7 @@ private:
 	DeviceAPI *m_deviceAPI;
     QThread *m_thread;
     M17DemodBaseband *m_basebandSink;
+    QRecursiveMutex m_startStopMutex;
     bool m_running;
 	M17DemodSettings m_settings;
     int m_basebandSampleRate; //!< stored from device message used when starting baseband sink
