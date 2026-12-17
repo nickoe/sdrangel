@@ -77,6 +77,7 @@ MeshcoreDemodSink::MeshcoreDemodSink() :
 	m_bandwidth = MeshcoreDemodSettings::bandwidths[0];
 	m_channelSampleRate = 96000;
 	m_channelFrequencyOffset = 0;
+    m_channelSettingsValid = false;
     m_deviceCenterFrequency = 0;
 	m_nco.setFreq(m_channelFrequencyOffset, m_channelSampleRate);
 	m_interpolator.create(16, m_channelSampleRate, m_bandwidth / 1.9f);
@@ -185,6 +186,10 @@ void MeshcoreDemodSink::initSF(unsigned int sf, unsigned int deBits)
 
 void MeshcoreDemodSink::feed(const SampleVector::const_iterator& begin, const SampleVector::const_iterator& end)
 {
+    if (!m_channelSettingsValid) {
+        return;
+    }
+
 	Complex ci;
 
 #define MESHCORE_DISPATCH_SAMPLE(_ci)                                              \
@@ -1242,14 +1247,22 @@ void MeshcoreDemodSink::applyChannelSettings(int channelSampleRate, int bandwidt
             << " channelFrequencyOffset: " << channelFrequencyOffset
             << " bandwidth: " << bandwidth;
 
+    if ((channelSampleRate <= 0) || (bandwidth <= 0))
+    {
+        m_channelSettingsValid = false;
+        return;
+    }
+
+    const bool wasValid = m_channelSettingsValid;
+
     if ((channelFrequencyOffset != m_channelFrequencyOffset) ||
-        (channelSampleRate != m_channelSampleRate) || force)
+        (channelSampleRate != m_channelSampleRate) || force || !wasValid)
     {
         m_nco.setFreq(-channelFrequencyOffset, channelSampleRate);
     }
 
     if ((channelSampleRate != m_channelSampleRate) ||
-        (bandwidth != m_bandwidth) || force)
+        (bandwidth != m_bandwidth) || force || !wasValid)
     {
         const int targetFrameSyncRate = std::max(1, bandwidth * static_cast<int>(m_osFactor));
         // Channel filter cutoff has to leave headroom above the signal's
@@ -1278,6 +1291,7 @@ void MeshcoreDemodSink::applyChannelSettings(int channelSampleRate, int bandwidt
     m_channelSampleRate = channelSampleRate;
     m_bandwidth = bandwidth;
     m_channelFrequencyOffset = channelFrequencyOffset;
+    m_channelSettingsValid = true;
 }
 
 void MeshcoreDemodSink::applySettings(const MeshcoreDemodSettings& settings, bool force)

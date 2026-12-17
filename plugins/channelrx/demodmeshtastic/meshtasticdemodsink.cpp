@@ -78,6 +78,7 @@ MeshtasticDemodSink::MeshtasticDemodSink() :
 	m_bandwidth = MeshtasticDemodSettings::bandwidths[0];
 	m_channelSampleRate = 96000;
 	m_channelFrequencyOffset = 0;
+    m_channelSettingsValid = false;
     m_deviceCenterFrequency = 0;
 	m_nco.setFreq(m_channelFrequencyOffset, m_channelSampleRate);
 	m_interpolator.create(16, m_channelSampleRate, m_bandwidth / 1.9f);
@@ -186,6 +187,10 @@ void MeshtasticDemodSink::initSF(unsigned int sf, unsigned int deBits)
 
 void MeshtasticDemodSink::feed(const SampleVector::const_iterator& begin, const SampleVector::const_iterator& end)
 {
+    if (!m_channelSettingsValid) {
+        return;
+    }
+
 	Complex ci;
 
 	for (SampleVector::const_iterator it = begin; it < end; ++it)
@@ -1285,14 +1290,22 @@ void MeshtasticDemodSink::applyChannelSettings(int channelSampleRate, int bandwi
             << " channelFrequencyOffset: " << channelFrequencyOffset
             << " bandwidth: " << bandwidth;
 
+    if ((channelSampleRate <= 0) || (bandwidth <= 0))
+    {
+        m_channelSettingsValid = false;
+        return;
+    }
+
+    const bool wasValid = m_channelSettingsValid;
+
     if ((channelFrequencyOffset != m_channelFrequencyOffset) ||
-        (channelSampleRate != m_channelSampleRate) || force)
+        (channelSampleRate != m_channelSampleRate) || force || !wasValid)
     {
         m_nco.setFreq(-channelFrequencyOffset, channelSampleRate);
     }
 
     if ((channelSampleRate != m_channelSampleRate) ||
-        (bandwidth != m_bandwidth) || force)
+        (bandwidth != m_bandwidth) || force || !wasValid)
     {
         const int targetFrameSyncRate = std::max(1, bandwidth * static_cast<int>(m_osFactor));
         // Keep the anti-alias/channel filter narrow around the configured LoRa bandwidth.
@@ -1310,6 +1323,7 @@ void MeshtasticDemodSink::applyChannelSettings(int channelSampleRate, int bandwi
     m_channelSampleRate = channelSampleRate;
     m_bandwidth = bandwidth;
     m_channelFrequencyOffset = channelFrequencyOffset;
+    m_channelSettingsValid = true;
 }
 
 void MeshtasticDemodSink::applySettings(const MeshtasticDemodSettings& settings, bool force)

@@ -90,6 +90,7 @@ private:
 	int m_bandwidth;
     int m_channelSampleRate;
     int m_channelFrequencyOffset;
+    bool m_channelSettingsValid;
     qint64 m_deviceCenterFrequency;
 
     static constexpr unsigned int m_minRequiredPreambleChirps = 4;  //!< Lower bound for preamble validation chirps
