@@ -27,6 +27,7 @@
 
 #include <QObject>
 #include <QNetworkRequest>
+#include <QRecursiveMutex>
 
 #include "dsp/basebandsamplesink.h"
 #include "channel/channelapi.h"
@@ -133,6 +134,7 @@ private:
     DeviceAPI *m_deviceAPI;
     QThread *m_thread;
     RemoteSinkBaseband *m_basebandSink;
+    QRecursiveMutex m_startStopMutex;
     bool m_running;
     RemoteSinkSettings m_settings;
 

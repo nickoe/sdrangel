@@ -30,6 +30,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QBuffer>
+#include <QMutexLocker>
 
 #include "SWGChannelSettings.h"
 #include "SWGWorkspaceInfo.h"
@@ -130,6 +131,8 @@ void ChirpChatDemod::feed(const SampleVector::const_iterator& begin, const Sampl
 
 void ChirpChatDemod::start()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (m_running) {
         return;
     }
@@ -175,6 +178,8 @@ void ChirpChatDemod::start()
 
 void ChirpChatDemod::stop()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (!m_running) {
         return;
     }

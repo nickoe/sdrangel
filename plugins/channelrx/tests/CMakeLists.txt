@@ -42,3 +42,7 @@ endfunction()
 
 channelrx_add_start_stop_test(demodmeshcore MeshcoreDemod MCDemod: 2)
 channelrx_add_start_stop_test(demodmeshtastic MeshtasticDemod Mesh: 2)
+channelrx_add_start_stop_test(demodchirpchat ChirpChatDemod CCDemod: 2)
+channelrx_add_start_stop_test(demodm17 M17Demod M17Demod 1)
+channelrx_add_start_stop_test(freqtracker FreqTracker FreqTracker 1)
+channelrx_add_start_stop_test(remotesink RemoteSink RemoteSink 1 RmtSnkSnkSnd 1)

@@ -24,6 +24,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QBuffer>
+#include <QMutexLocker>
 #include <QThread>
 
 #include <stdio.h>
@@ -124,6 +125,8 @@ void FreqTracker::feed(const SampleVector::const_iterator& begin, const SampleVe
 
 void FreqTracker::start()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (m_running) {
         return;
     }
@@ -152,6 +155,8 @@ void FreqTracker::start()
 
 void FreqTracker::stop()
 {
+    QMutexLocker m_lock(&m_startStopMutex);
+
     if (!m_running) {
         return;
     }
